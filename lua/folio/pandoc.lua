@@ -2,6 +2,28 @@ local M = {}
 
 local config = require('folio.config')
 
+-- transform HTML figure blocks to markdown image syntax
+-- e.g. <figure><img src="x" style="width:5.33333in" alt="y"/>...</figure>
+-- becomes ![y](x){width=5.333in}
+local function clean_images(content)
+  return content:gsub('<figure>.-</figure>', function(block)
+    local src = block:match('src="([^"]*)"')
+    local alt = block:match('alt="([^"]*)"') or ''
+    local width = block:match('width:([%d.]+)in')
+    local height = block:match('height:([%d.]+)in')
+
+    if not src then return block end
+
+    -- round to 3 decimals
+    local attrs = {}
+    if width then attrs[#attrs + 1] = ('width=%.3fin'):format(tonumber(width)) end
+    if height then attrs[#attrs + 1] = ('height=%.3fin'):format(tonumber(height)) end
+
+    local suffix = #attrs > 0 and ('{' .. table.concat(attrs, ' ') .. '}') or ''
+    return ('![%s](%s)%s'):format(alt, src, suffix)
+  end)
+end
+
 ---@return boolean ok
 ---@return string? version_or_error
 function M.check()
@@ -54,7 +76,7 @@ function M.docx_to_markdown(docx_path, media_dir)
   if not ok then
     return nil, 'pandoc failed: ' .. (content or '')
   end
-  return content
+  return clean_images(content)
 end
 
 ---@param markdown string

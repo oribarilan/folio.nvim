@@ -7,7 +7,9 @@ folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a
 
 ## Features
 
-| Feature | Supported |
+### Document Elements
+
+| Element | Supported |
 |---------|-----------|
 | Headings | ✓ |
 | Bold | ✓ |
@@ -16,9 +18,13 @@ folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a
 | Nested lists | ✓ |
 | Paragraphs | ✓ |
 | Links (with display text) | ✓ |
-| Images | ✓ |
+| Images (with resize) | ✓ |
 | Tables | ✓ |
 | Code blocks (with syntax highlighting) | ✓ |
+
+### Plugin Capabilities
+
+*Coming soon*
 
 ## Requirements
 
@@ -72,6 +78,44 @@ nvim newdoc.docx      # create new
 ```
 
 Edit as Markdown, save with `:w`.
+
+### Example
+
+When you open a `.docx` file, you'll see something like this:
+
+```markdown
+# Heading 1
+
+## Heading 2
+
+This is a paragraph with **bold** and *italic* text.
+
+1. First item
+2. Second item
+3. Third item
+
+- Bullet one
+- Bullet two
+  - Nested bullet
+
+[Link text](https://example.com)
+
+![Alt text](media/image1.png){width=5.333in height=3.5in}
+
+![Thumbnail](media/image1.png){width=1in height=1in}
+
+| Name  | Age | City     |
+|-------|-----|----------|
+| Alice | 30  | New York |
+| Bob   | 25  | Boston   |
+
+> This is a blockquote.
+
+    def hello():
+        print("Hello, world!")
+
+Here is some `inline_code` within a sentence.
+```
 
 ## Configuration
 
