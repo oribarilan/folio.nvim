@@ -16,7 +16,7 @@ folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a
 | Nested lists | ✓ |
 | Paragraphs | ✓ |
 | Links (with display text) | ✓ |
-| Images | ✗ |
+| Images | ✓ |
 | Tables | ✗ |
 | Code blocks (with syntax highlighting) | ✓ |
 

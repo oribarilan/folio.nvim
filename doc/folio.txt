@@ -107,12 +107,12 @@ Supported features:
   - Ordered and Unordered Lists
   - Nested Lists
   - Paragraphs
+  - Links (with display text)
+  - Images (embedded, extracted to temp dir)
+  - Code blocks (with syntax highlighting in docx)
 
-Not supported in v1:
-  - Images
+Not supported:
   - Tables
-  - Links
-  - Code blocks
   - Comments
   - Track Changes
   - Custom Styles

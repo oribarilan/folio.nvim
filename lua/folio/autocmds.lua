@@ -7,6 +7,8 @@ local augroup = vim.api.nvim_create_augroup('Folio', { clear = true })
 
 -- track which buffers are docx files so we can save them properly
 M.buffer_paths = {}
+-- track temp media directories for image extraction
+M.buffer_media_dirs = {}
 
 function M.setup()
   vim.api.nvim_create_autocmd('BufReadCmd', {
@@ -31,6 +33,11 @@ function M.setup_cleanup()
     group = augroup,
     callback = function(ev)
       M.buffer_paths[ev.buf] = nil
+      local media_dir = M.buffer_media_dirs[ev.buf]
+      if media_dir then
+        vim.fn.delete(media_dir, 'rf')
+        M.buffer_media_dirs[ev.buf] = nil
+      end
     end,
   })
 end
@@ -47,6 +54,11 @@ function M.read_docx(buf, file)
 
   local path = vim.fn.fnamemodify(file, ':p')
   M.buffer_paths[buf] = path
+
+  -- create temp dir for media extraction
+  local media_dir = vim.fn.tempname() .. '_media'
+  vim.fn.mkdir(media_dir, 'p')
+  M.buffer_media_dirs[buf] = media_dir
 
   -- make sure we can write to the buffer
   vim.bo[buf].modifiable = true
@@ -67,7 +79,7 @@ function M.read_docx(buf, file)
   end
 
   -- convert and load
-  local content, err = pandoc.docx_to_markdown(path)
+  local content, err = pandoc.docx_to_markdown(path, media_dir)
   if not content then
     vim.notify('folio: ' .. (err or 'failed to read file'), vim.log.levels.ERROR)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, { '# Error', '', err or 'unknown error' })
@@ -111,7 +123,8 @@ function M.write_docx(buf)
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
   local markdown = table.concat(lines, '\n')
 
-  local ok, err = pandoc.markdown_to_docx(markdown, path)
+  local media_dir = M.buffer_media_dirs[buf]
+  local ok, err = pandoc.markdown_to_docx(markdown, path, media_dir)
   if not ok then
     vim.notify('folio: ' .. (err or 'save failed'), vim.log.levels.ERROR)
     return
