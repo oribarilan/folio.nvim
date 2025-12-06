@@ -27,7 +27,7 @@ function M.docx_to_markdown(docx_path, media_dir)
   local args = {
     config.options.pandoc_path,
     '-f docx',
-    '-t markdown',
+    '-t gfm',
     '--wrap=none',
   }
 

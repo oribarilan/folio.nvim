@@ -109,10 +109,10 @@ Supported features:
   - Paragraphs
   - Links (with display text)
   - Images (embedded, extracted to temp dir)
+  - Tables (pipe table format)
   - Code blocks (with syntax highlighting in docx)
 
 Not supported:
-  - Tables
   - Comments
   - Track Changes
   - Custom Styles
