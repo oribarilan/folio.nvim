@@ -1,0 +1,136 @@
+local config = require('folio.config')
+local pandoc = require('folio.pandoc')
+
+local M = {}
+
+local augroup = vim.api.nvim_create_augroup('Folio', { clear = true })
+
+-- track which buffers are docx files so we can save them properly
+M.buffer_paths = {}
+
+function M.setup()
+  vim.api.nvim_create_autocmd('BufReadCmd', {
+    group = augroup,
+    pattern = '*.docx',
+    callback = function(ev)
+      M.read_docx(ev.buf, ev.file)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd('BufWriteCmd', {
+    group = augroup,
+    pattern = '*.docx',
+    callback = function(ev)
+      M.write_docx(ev.buf)
+    end,
+  })
+end
+
+function M.setup_cleanup()
+  vim.api.nvim_create_autocmd('BufDelete', {
+    group = augroup,
+    callback = function(ev)
+      M.buffer_paths[ev.buf] = nil
+    end,
+  })
+end
+
+---@param buf number
+---@param file string
+function M.read_docx(buf, file)
+  if not buf or not vim.api.nvim_buf_is_valid(buf) then
+    return
+  end
+  if not file or file == '' then
+    return
+  end
+
+  local path = vim.fn.fnamemodify(file, ':p')
+  M.buffer_paths[buf] = path
+
+  -- make sure we can write to the buffer
+  vim.bo[buf].modifiable = true
+  vim.bo[buf].readonly = false
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, {})
+
+  -- new file? just set up an empty buffer
+  if vim.fn.filereadable(path) == 0 then
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { '' })
+    vim.bo[buf].filetype = 'markdown'
+    vim.bo[buf].modified = true
+    vim.bo[buf].buftype = ''
+    vim.api.nvim_buf_set_name(buf, path)
+    if config.options.notify then
+      vim.notify('folio: new document', vim.log.levels.INFO)
+    end
+    return
+  end
+
+  -- convert and load
+  local content, err = pandoc.docx_to_markdown(path)
+  if not content then
+    vim.notify('folio: ' .. (err or 'failed to read file'), vim.log.levels.ERROR)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { '# Error', '', err or 'unknown error' })
+    vim.bo[buf].filetype = 'markdown'
+    vim.bo[buf].modifiable = false
+    vim.api.nvim_buf_set_name(buf, path)
+    return
+  end
+
+  local lines = vim.split(content, '\n')
+  if #lines > 0 and lines[#lines] == '' then
+    table.remove(lines)
+  end
+  if #lines == 0 then
+    lines = { '' }
+  end
+
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  vim.bo[buf].filetype = 'markdown'
+  vim.bo[buf].modified = false
+  vim.bo[buf].buftype = ''
+  vim.api.nvim_buf_set_name(buf, path)
+
+  if config.options.notify then
+    vim.notify('folio: opened ' .. vim.fn.fnamemodify(path, ':t'), vim.log.levels.INFO)
+  end
+end
+
+---@param buf number
+function M.write_docx(buf)
+  if not buf or not vim.api.nvim_buf_is_valid(buf) then
+    return
+  end
+
+  local path = M.buffer_paths[buf] or vim.api.nvim_buf_get_name(buf)
+  if not path or path == '' then
+    vim.notify('folio: no file path', vim.log.levels.ERROR)
+    return
+  end
+
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  local markdown = table.concat(lines, '\n')
+
+  local ok, err = pandoc.markdown_to_docx(markdown, path)
+  if not ok then
+    vim.notify('folio: ' .. (err or 'save failed'), vim.log.levels.ERROR)
+    return
+  end
+
+  vim.bo[buf].modified = false
+  if config.options.notify then
+    vim.notify('folio: saved ' .. vim.fn.fnamemodify(path, ':t'), vim.log.levels.INFO)
+  end
+end
+
+function M.reload()
+  local buf = vim.api.nvim_get_current_buf()
+  local path = M.buffer_paths[buf]
+  if not path then
+    vim.notify('folio: not a docx buffer', vim.log.levels.WARN)
+    return
+  end
+  M.read_docx(buf, path)
+end
+
+return M

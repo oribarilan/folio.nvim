@@ -1,0 +1,121 @@
+*folio.txt*  Edit DOCX files as Markdown in Neovim
+
+==============================================================================
+CONTENTS                                                        *folio-contents*
+
+    1. Introduction .......................... |folio-introduction|
+    2. Requirements .......................... |folio-requirements|
+    3. Installation .......................... |folio-installation|
+    4. Configuration ......................... |folio-configuration|
+    5. Usage ................................. |folio-usage|
+    6. Commands .............................. |folio-commands|
+    7. Health Check .......................... |folio-health|
+    8. Feature Support ....................... |folio-features|
+
+==============================================================================
+INTRODUCTION                                                *folio-introduction*
+
+folio.nvim allows you to edit Microsoft Word (.docx) files in Neovim with a
+Markdown-like editing experience. Documents are displayed as Markdown but
+saved back to DOCX format.
+
+==============================================================================
+REQUIREMENTS                                                *folio-requirements*
+
+- Neovim 0.8+
+- Pandoc (https://pandoc.org/)
+
+Install Pandoc:
+
+  macOS:        `brew install pandoc`
+  Ubuntu:       `sudo apt install pandoc`
+  Windows:      `winget install pandoc`
+
+==============================================================================
+INSTALLATION                                                *folio-installation*
+
+Using lazy.nvim: >lua
+    {
+      'oribarilan/folio.nvim',
+      lazy = false,
+      priority = 1000,
+      config = function()
+        require('folio').setup()
+      end,
+    }
+<
+
+==============================================================================
+CONFIGURATION                                              *folio-configuration*
+
+Call the setup function with your options: >lua
+
+    require('folio').setup({
+      -- Path to pandoc executable
+      pandoc_path = 'pandoc',
+
+      -- Extra arguments for reading DOCX files
+      pandoc_read_args = {},
+
+      -- Extra arguments for writing DOCX files
+      pandoc_write_args = {},
+
+      -- Show notifications on open/save
+      notify = true,
+    })
+<
+
+==============================================================================
+USAGE                                                              *folio-usage*
+
+Edit existing files: >
+    nvim document.docx
+<
+Create new files: >
+    nvim newdoc.docx
+<
+Edit the document as Markdown, then save with `:w`.
+
+==============================================================================
+COMMANDS                                                        *folio-commands*
+
+                                                                   *:FolioCheck*
+:FolioCheck           Check if pandoc is installed and working.
+
+                                                                    *:FolioInfo*
+:FolioInfo            Show info about the current document.
+
+                                                                  *:FolioReload*
+:FolioReload          Reload the document from disk, discarding changes.
+
+==============================================================================
+HEALTH CHECK                                                      *folio-health*
+
+Run `:checkhealth folio` to diagnose issues. The health check verifies:
+
+- Neovim version (0.8+ required)
+- Pandoc installation
+- Plugin configuration
+- zip.vim interference
+
+==============================================================================
+FEATURE SUPPORT                                                 *folio-features*
+
+Supported features:
+  - Headings (H1-H6)
+  - Bold, Italic, Bold+Italic
+  - Ordered and Unordered Lists
+  - Nested Lists
+  - Paragraphs
+
+Not supported in v1:
+  - Images
+  - Tables
+  - Links
+  - Code blocks
+  - Comments
+  - Track Changes
+  - Custom Styles
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
