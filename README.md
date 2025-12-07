@@ -26,7 +26,7 @@ experience.
 
 ### Plugin Capabilities
 
-_Coming soon_
+- Detects when a file is open in another app (e.g., Word) and warns on open/prompts before save
 
 ## Requirements
 

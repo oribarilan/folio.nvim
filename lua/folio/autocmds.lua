@@ -5,6 +5,16 @@ local M = {}
 
 local augroup = vim.api.nvim_create_augroup('Folio', { clear = true })
 
+-- check if a docx file has an Office lock file (~$filename.docx)
+---@param path string absolute path to docx file
+---@return boolean
+local function has_lock_file(path)
+  local dir = vim.fn.fnamemodify(path, ':h')
+  local name = vim.fn.fnamemodify(path, ':t')
+  local lock = dir .. '/~$' .. name
+  return vim.fn.filereadable(lock) == 1
+end
+
 -- track which buffers are docx files so we can save them properly
 M.buffer_paths = {}
 -- track temp media directories for image extraction
@@ -78,6 +88,11 @@ function M.read_docx(buf, file)
     return
   end
 
+  -- warn if file is open in another app
+  if has_lock_file(path) then
+    vim.notify('folio: file may be open in Word or another app', vim.log.levels.WARN)
+  end
+
   -- convert and load
   local content, err = pandoc.docx_to_markdown(path, media_dir)
   if not content then
@@ -108,6 +123,26 @@ function M.read_docx(buf, file)
   end
 end
 
+-- perform the actual save
+---@param buf number
+---@param path string
+---@param media_dir? string
+local function do_save(buf, path, media_dir)
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  local markdown = table.concat(lines, '\n')
+
+  local ok, err = pandoc.markdown_to_docx(markdown, path, media_dir)
+  if not ok then
+    vim.notify('folio: ' .. (err or 'save failed'), vim.log.levels.ERROR)
+    return
+  end
+
+  vim.bo[buf].modified = false
+  if config.options.notify then
+    vim.notify('folio: saved ' .. vim.fn.fnamemodify(path, ':t'), vim.log.levels.INFO)
+  end
+end
+
 ---@param buf number
 function M.write_docx(buf)
   if not buf or not vim.api.nvim_buf_is_valid(buf) then
@@ -120,20 +155,23 @@ function M.write_docx(buf)
     return
   end
 
-  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-  local markdown = table.concat(lines, '\n')
-
   local media_dir = M.buffer_media_dirs[buf]
-  local ok, err = pandoc.markdown_to_docx(markdown, path, media_dir)
-  if not ok then
-    vim.notify('folio: ' .. (err or 'save failed'), vim.log.levels.ERROR)
+
+  if has_lock_file(path) then
+    local choice = vim.fn.confirm(
+      'File may be open in Word. Close it there first.',
+      '&Retry\n&Force save\n&Cancel',
+      3
+    )
+    if choice == 1 then
+      M.write_docx(buf)
+    elseif choice == 2 then
+      do_save(buf, path, media_dir)
+    end
     return
   end
 
-  vim.bo[buf].modified = false
-  if config.options.notify then
-    vim.notify('folio: saved ' .. vim.fn.fnamemodify(path, ':t'), vim.log.levels.INFO)
-  end
+  do_save(buf, path, media_dir)
 end
 
 function M.reload()
