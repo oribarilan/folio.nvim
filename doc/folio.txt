@@ -54,15 +54,37 @@ Call the setup function with your options: >lua
       -- Path to pandoc executable
       pandoc_path = 'pandoc',
 
-      -- Extra arguments for reading DOCX files
-      pandoc_read_args = {},
-
-      -- Extra arguments for writing DOCX files
-      pandoc_write_args = {},
-
       -- Show notifications on open/save
       notify = true,
+
+      -- Quick-access directories for :FolioNew
+      locations = {},
+
+      -- Add current working directory to location picker
+      locations_include_cwd = true,
     })
+<
+
+Locations ~
+                                                            *folio-locations*
+The `locations` option lets you define quick-access directories for the
+`:FolioNew` command. Each location has a name and path: >lua
+
+    locations = {
+      { name = 'Documents', path = '~/Documents' },
+      { name = 'Work', path = '~/work/docs' },
+    }
+<
+Path `~` expansion happens at use time. Invalid paths are skipped with a
+warning.
+
+When `locations_include_cwd` is true (default), the current working directory
+is added to the picker as "Current Dir".
+
+Behavior:
+- No locations + `locations_include_cwd = true`: Uses cwd directly (no picker)
+- No locations + `locations_include_cwd = false`: Shows error
+- Locations configured: Shows picker with all locations
 <
 
 ==============================================================================

@@ -57,10 +57,6 @@ function M.docx_to_markdown(docx_path, media_dir)
     args[#args + 1] = '--extract-media=' .. vim.fn.shellescape(media_dir)
   end
 
-  for _, arg in ipairs(config.options.pandoc_read_args) do
-    args[#args + 1] = arg
-  end
-
   args[#args + 1] = vim.fn.shellescape(docx_path)
   args[#args + 1] = '2>&1'
 
@@ -103,10 +99,6 @@ function M.markdown_to_docx(markdown, docx_path, resource_path)
 
   if resource_path then
     args[#args + 1] = '--resource-path=' .. vim.fn.shellescape(resource_path)
-  end
-
-  for _, arg in ipairs(config.options.pandoc_write_args) do
-    args[#args + 1] = arg
   end
 
   args[#args + 1] = vim.fn.shellescape(tmp)

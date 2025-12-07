@@ -121,10 +121,23 @@ Here is some `inline_code` within a sentence.
 
 ```lua
 require('folio').setup({
-  pandoc_path = 'pandoc',      -- path to pandoc
-  pandoc_read_args = {},       -- extra args for reading
-  pandoc_write_args = {},      -- extra args for writing
-  notify = true,               -- show notifications
+  pandoc_path = 'pandoc',        -- path to pandoc
+  notify = true,                 -- show notifications
+  locations = {},                -- quick-access dirs for :FolioNew
+  locations_include_cwd = true,  -- add cwd to location picker
+})
+```
+
+### Locations
+
+Define quick-access directories for `:FolioNew`:
+
+```lua
+require('folio').setup({
+  locations = {
+    { name = 'Documents', path = '~/Documents' },
+    { name = 'Work', path = '~/work/docs' },
+  },
 })
 ```
 
