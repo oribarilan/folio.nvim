@@ -8,31 +8,28 @@ folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a
 experience.
 
 > **Note**: By design, folio converts documents between formats (DOCX ↔ Markdown), which may lose
-> or change some content such as custom styling, fonts, and colors. Experimental features like
-> comments can also cause information loss. Recommended use is with a cloud drive (OneDrive,
-> Google Drive, Dropbox) that maintains version history. **Use at your own risk.**
+> or change some content such as custom styling, fonts, colors, and comments. Recommended use it before
+> collaboration, or with a cloud drive (OneDrive, Google Drive, Dropbox) that maintains version history.
+> **Use at your own risk.**
 
 ## Features
 
 ### Document Elements
 
-| Element                                | Supported |
-| -------------------------------------- | --------- |
-| Headings                               | ✓         |
-| Bold                                   | ✓         |
-| Italic                                 | ✓         |
-| Lists (ordered/unordered)              | ✓         |
-| Nested lists                           | ✓         |
-| Paragraphs                             | ✓         |
-| Links (with display text)              | ✓         |
-| Images (with resize)                   | ✓         |
-| Tables                                 | ✓         |
-| Code blocks (with syntax highlighting) | ✓            |
-| Comments                               | Experimental |
+| Element                                | Supported          |
+| -------------------------------------- | ------------------ |
+| Headings                               | ✓                  |
+| Bold                                   | ✓                  |
+| Italic                                 | ✓                  |
+| Lists (ordered/unordered)              | ✓                  |
+| Nested lists                           | ✓                  |
+| Paragraphs                             | ✓                  |
+| Links (with display text)              | ✓                  |
+| Images (with resize)                   | buggy                  |
+| Tables                                 | ✓                  |
+| Code blocks (with syntax highlighting) | ✓                  |
+| Comments                               | ✗ (lost on save)   |
 
-### Plugin Capabilities
-
-- Detects when a file is open in another app (e.g., Word) and warns on open/prompts before save
 
 ## Requirements
 
@@ -139,14 +136,10 @@ require('folio').setup({
     -- { name = 'Work', path = '~/work/docs' },
   },
   locations_include_cwd = true,  -- add cwd to location picker
-  -- experimental = {
-  --   comments = true,           -- enable view-only comment support
-  -- },
 })
 
 -- Suggested keybindings (folio.nvim does not set any by default)
 -- vim.keymap.set('n', '<leader>ds', '<cmd>FolioSaveAs<cr>', { desc = 'Save document as' })
--- vim.keymap.set('n', '<leader>dt', '<cmd>FolioThread<cr>', { desc = 'Show comment thread' })
 ```
 
 ## Commands
@@ -158,37 +151,22 @@ require('folio').setup({
 | `:FolioCheck`        | Check plugin health                            |
 | `:FolioInfo`         | Show current document path                     |
 | `:FolioReload`       | Reload from disk                               |
-| `:FolioThread`       | Open nearest comment thread (experimental)     |
 
-## Experimental: Comments
+## Comments
 
-Enable comment support:
+DOCX comments are **not supported** and will be lost when saving.
 
-```lua
-require('folio').setup({
-  experimental = {
-    comments = true,
-  },
-})
+When you open a document that contains comments, folio shows a warning:
+
+```
+folio: document has comments that will be lost on save
 ```
 
-### How Comments Work
+When you attempt to save, folio prompts you with options:
 
-When you open a document with comments:
-- Virtual text `[Thread by Author]` appears at the end of commented lines
-- Multiple comments on the same line show as `[Thread by Author1] [Thread by Author2]`
-
-Use `:FolioThread` to open the nearest comment thread in a floating window. The anchor text
-is highlighted while viewing the thread.
-
-### Comment Preservation
-
-Comments are preserved when you save. After pandoc regenerates the DOCX, folio re-injects
-comments by finding their original anchor text in the new document.
-
-**Orphaned comments**: If you edit the anchor text (the text a comment is attached to),
-the comment becomes orphaned and cannot be re-injected. You'll see a warning listing
-orphaned comments. To avoid this, don't modify text that has comments attached.
+- **Save anyway**: Saves the document, losing all comments
+- **Save copy**: Prompts for a new filename to save a copy (original file preserved)
+- **Cancel**: Aborts the save operation
 
 ## How It Works
 

@@ -15,12 +15,21 @@ local function has_lock_file(path)
   return vim.fn.filereadable(lock) == 1
 end
 
+-- check if a docx file contains comments
+---@param path string
+---@return boolean
+local function has_comments(path)
+  local cmd = string.format('unzip -l %s 2>/dev/null | grep -q "word/comments.xml"',
+    vim.fn.shellescape(path))
+  return os.execute(cmd) == 0
+end
+
 -- track which buffers are docx files so we can save them properly
 M.buffer_paths = {}
 -- track temp media directories for image extraction
 M.buffer_media_dirs = {}
--- track extracted comments for re-injection on save
-M.buffer_comments = {}
+-- track buffers that had comments on load
+M.buffer_had_comments = {}
 
 function M.setup()
   vim.api.nvim_create_autocmd('BufReadCmd', {
@@ -45,7 +54,7 @@ function M.setup_cleanup()
     group = augroup,
     callback = function(ev)
       M.buffer_paths[ev.buf] = nil
-      M.buffer_comments[ev.buf] = nil
+      M.buffer_had_comments[ev.buf] = nil
       local media_dir = M.buffer_media_dirs[ev.buf]
       if media_dir then
         vim.fn.delete(media_dir, 'rf')
@@ -102,6 +111,12 @@ function M.read_docx(buf, file)
     vim.notify('folio: file may be open in Word or another app', vim.log.levels.WARN)
   end
 
+  -- warn if file has comments (they will be lost on save)
+  if has_comments(path) then
+    M.buffer_had_comments[buf] = true
+    vim.notify('folio: document has comments that will be lost on save', vim.log.levels.WARN)
+  end
+
   -- convert and load
   local content, err = pandoc.docx_to_markdown(path, media_dir)
   if not content then
@@ -126,16 +141,6 @@ function M.read_docx(buf, file)
   vim.bo[buf].modified = false
   vim.bo[buf].buftype = ''
   vim.api.nvim_buf_set_name(buf, path)
-
-  -- display virtual text for comments and store for re-injection
-  if config.options.experimental.comments then
-    local comments_mod = require('folio.experimental.comments')
-    local comments = comments_mod.extract(path)
-    M.buffer_comments[buf] = comments
-    if #comments > 0 then
-      comments_mod.display_virtual_text(buf, comments)
-    end
-  end
 end
 
 -- perform the actual save
@@ -143,9 +148,6 @@ end
 ---@param path string
 ---@param media_dir? string
 local function do_save(buf, path, media_dir)
-  -- extract comments before save if enabled
-  local comments = M.buffer_comments[buf] or {}
-
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
   local markdown = table.concat(lines, '\n')
 
@@ -153,28 +155,6 @@ local function do_save(buf, path, media_dir)
   if not ok then
     vim.notify('folio: ' .. (err or 'save failed'), vim.log.levels.ERROR)
     return
-  end
-
-  -- re-inject comments after pandoc regenerates the file
-  if config.options.experimental.comments and #comments > 0 then
-    local inject = require('folio.experimental.inject')
-    local result = inject.inject(path, comments)
-    if result.orphaned > 0 then
-      vim.notify('folio: ' .. result.orphaned .. ' comment(s) orphaned (anchor text changed)',
-        vim.log.levels.WARN)
-    end
-    -- update stored comments (orphaned ones removed)
-    local preserved = {}
-    local orphaned_ids = {}
-    for _, c in ipairs(result.orphaned_comments) do
-      orphaned_ids[c.id] = true
-    end
-    for _, c in ipairs(comments) do
-      if not orphaned_ids[c.id] then
-        preserved[#preserved + 1] = c
-      end
-    end
-    M.buffer_comments[buf] = preserved
   end
 
   vim.bo[buf].modified = false
@@ -207,6 +187,29 @@ function M.write_docx(buf)
       M.write_docx(buf)
     elseif choice == 2 then
       do_save(buf, path, media_dir)
+    end
+    return
+  end
+
+  -- warn about losing comments
+  if M.buffer_had_comments[buf] then
+    local choice = vim.fn.confirm(
+      'Document has comments that will be lost.',
+      '&Save anyway\n&Save copy\n&Cancel',
+      3
+    )
+    if choice == 1 then
+      do_save(buf, path, media_dir)
+      M.buffer_had_comments[buf] = nil
+    elseif choice == 2 then
+      vim.ui.input({ prompt = 'Save copy as (.docx): ' }, function(input)
+        if not input or input == '' then return end
+        local copy_path = vim.fn.fnamemodify(input, ':p')
+        if not copy_path:match('%.docx$') then
+          copy_path = copy_path .. '.docx'
+        end
+        do_save(buf, copy_path, media_dir)
+      end)
     end
     return
   end

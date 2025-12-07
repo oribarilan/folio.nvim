@@ -20,11 +20,6 @@ function M.setup(opts)
   autocmds.setup()
   autocmds.setup_cleanup()
   M._create_commands()
-
-  -- experimental features
-  if config.options.experimental.comments then
-    require('folio.experimental.comments').setup_commands()
-  end
 end
 
 function M._create_commands()

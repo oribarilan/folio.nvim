@@ -49,7 +49,6 @@ function M.reset_folio()
   M.reset_module('folio.pandoc')
   M.reset_module('folio.autocmds')
   M.reset_module('folio.health')
-  M.reset_module('folio.experimental.comments')
 end
 
 return M

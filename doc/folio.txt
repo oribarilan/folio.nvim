@@ -11,7 +11,6 @@ CONTENTS                                                        *folio-contents*
     6. Commands .............................. |folio-commands|
     7. Health Check .......................... |folio-health|
     8. Feature Support ....................... |folio-features|
-    9. Experimental: Comments ................ |folio-comments|
 
 ==============================================================================
 INTRODUCTION                                                *folio-introduction*
@@ -63,18 +62,11 @@ Call the setup function with your options: >lua
 
       -- Add current working directory to location picker
       locations_include_cwd = true,
-
-      -- Experimental features (disabled by default)
-      -- experimental = {
-      --   comments = true,  -- view-only comment support
-      -- },
     })
 
     -- Suggested keybindings (folio.nvim does not set any by default)
     -- vim.keymap.set('n', '<leader>ds', '<cmd>FolioSaveAs<cr>',
     --   { desc = 'Save document as' })
-    -- vim.keymap.set('n', '<leader>dt', '<cmd>FolioThread<cr>',
-    --   { desc = 'Show comment thread' })
 <
 
 Locations ~
@@ -132,12 +124,6 @@ COMMANDS                                                        *folio-commands*
                       filename if not provided. Appends `.docx` automatically.
                       The buffer switches to the new file after saving.
 
-                                                              *:FolioThread*
-:FolioThread          Open the nearest comment thread in a floating window.
-                      Requires `experimental.comments = true`. The anchor
-                      text is highlighted while viewing.
-                      Press `q` or `<Esc>` to close the window.
-
 ==============================================================================
 HEALTH CHECK                                                      *folio-health*
 
@@ -163,54 +149,25 @@ Supported features:
   - Code blocks (with syntax highlighting in docx)
 
 Not supported:
+  - Comments (will be lost on save, see below)
   - Track Changes
   - Custom Styles
 
-See |folio-comments| for experimental comment support.
+Comments ~
+                                                            *folio-comments*
+DOCX comments are not supported and will be lost when saving. When you open a
+document that contains comments, folio shows a warning:
 
-==============================================================================
-EXPERIMENTAL: COMMENTS                                          *folio-comments*
+    folio: document has comments that will be lost on save
 
-folio.nvim has experimental support for DOCX comments. Comments are displayed
-as virtual text and preserved when saving.
+When you attempt to save, folio prompts you with options:
 
-Enabling Comments ~
-                                                      *folio-comments-config*
-Enable in your setup: >lua
+    Document has comments that will be lost.
+    [S]ave anyway  [C]opy  [A]bort
 
-    require('folio').setup({
-      experimental = {
-        comments = true,
-      },
-    })
-<
-
-Virtual Text ~
-                                                  *folio-comments-virtualtext*
-When you open a document with comments, virtual text appears at the end of
-lines containing commented text:
-
-    Some commented text here [Thread by Author]
-
-Multiple comments on the same line are shown inline:
-
-    Text with many comments [Thread by Author1] [Thread by Author2]
-
-Use |:FolioThread| to view the nearest thread.
-
-Comment Preservation ~
-                                                *folio-comments-preservation*
-Comments are preserved when you save. After pandoc regenerates the DOCX,
-folio re-injects comments by finding their original anchor text.
-
-Orphaned comments: If you edit the anchor text (the text a comment is
-attached to), the comment becomes orphaned and cannot be re-injected.
-A warning is shown listing orphaned comments.
-
-Limitations ~
-                                                *folio-comments-limitations*
-- Threading is displayed but limited to one level of replies
-- Editing anchor text will orphan the associated comment
+- Save anyway: Saves the document, losing all comments
+- Save copy: Prompts for a new filename to save a copy (original preserved)
+- Cancel: Aborts the save operation
 
 ==============================================================================
 vim:tw=78:ts=8:ft=help:norl:
