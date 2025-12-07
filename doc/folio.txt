@@ -101,6 +101,11 @@ Edit the document as Markdown, then save with `:w`.
 ==============================================================================
 COMMANDS                                                        *folio-commands*
 
+                                                                   *:FolioNew*
+:FolioNew [filename]  Create a new docx document. Shows a location picker if
+                      locations are configured, then prompts for filename if
+                      not provided. Appends `.docx` automatically.
+
                                                                    *:FolioCheck*
 :FolioCheck           Check if pandoc is installed and working.
 

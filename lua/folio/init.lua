@@ -45,6 +45,77 @@ function M._create_commands()
   vim.api.nvim_create_user_command('FolioReload', function()
     autocmds.reload()
   end, { desc = 'Reload from disk' })
+
+  vim.api.nvim_create_user_command('FolioNew', function(opts)
+    M.new_document(opts.args ~= '' and opts.args or nil)
+  end, { desc = 'Create new docx document', nargs = '?' })
+end
+
+---@param filename? string
+function M.new_document(filename)
+  local locations = config.options.locations
+  local include_cwd = config.options.locations_include_cwd
+
+  -- build picker items
+  local items = {}
+  if include_cwd then
+    table.insert(items, { name = 'Current Dir', path = vim.fn.getcwd() })
+  end
+  for _, loc in ipairs(locations) do
+    table.insert(items, { name = loc.name, path = vim.fn.expand(loc.path) })
+  end
+
+  -- nothing to pick from
+  if #items == 0 then
+    vim.notify('folio: no locations configured', vim.log.levels.ERROR)
+    return
+  end
+
+  -- skip picker if only cwd
+  if #items == 1 and items[1].name == 'Current Dir' then
+    M._create_document(items[1].path, filename)
+    return
+  end
+
+  vim.ui.select(items, {
+    prompt = 'Select location:',
+    format_item = function(item)
+      return item.name .. ' (' .. item.path .. ')'
+    end,
+  }, function(choice)
+    if not choice then return end
+    M._create_document(choice.path, filename)
+  end)
+end
+
+---@param dir string
+---@param filename? string
+function M._create_document(dir, filename)
+  if filename then
+    M._open_new_document(dir, filename)
+    return
+  end
+
+  vim.ui.input({ prompt = 'Filename (.docx): ' }, function(input)
+    if not input or input == '' then return end
+    M._open_new_document(dir, input)
+  end)
+end
+
+---@param dir string
+---@param filename string
+function M._open_new_document(dir, filename)
+  if not filename:match('%.docx$') then
+    filename = filename .. '.docx'
+  end
+
+  local path = dir .. '/' .. filename
+  if vim.fn.filereadable(path) == 1 then
+    vim.notify('folio: file already exists', vim.log.levels.WARN)
+    return
+  end
+
+  vim.cmd.edit(path)
 end
 
 return M

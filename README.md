@@ -3,28 +3,30 @@
 Because your words deserve better.
 
 ## What is folio.nvim?
-folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a Markdown-like experience.
+
+folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a Markdown-like
+experience.
 
 ## Features
 
 ### Document Elements
 
-| Element | Supported |
-|---------|-----------|
-| Headings | ✓ |
-| Bold | ✓ |
-| Italic | ✓ |
-| Lists (ordered/unordered) | ✓ |
-| Nested lists | ✓ |
-| Paragraphs | ✓ |
-| Links (with display text) | ✓ |
-| Images (with resize) | ✓ |
-| Tables | ✓ |
-| Code blocks (with syntax highlighting) | ✓ |
+| Element                                | Supported |
+| -------------------------------------- | --------- |
+| Headings                               | ✓         |
+| Bold                                   | ✓         |
+| Italic                                 | ✓         |
+| Lists (ordered/unordered)              | ✓         |
+| Nested lists                           | ✓         |
+| Paragraphs                             | ✓         |
+| Links (with display text)              | ✓         |
+| Images (with resize)                   | ✓         |
+| Tables                                 | ✓         |
+| Code blocks (with syntax highlighting) | ✓         |
 
 ### Plugin Capabilities
 
-*Coming soon*
+_Coming soon_
 
 ## Requirements
 
@@ -88,7 +90,7 @@ When you open a `.docx` file, you'll see something like this:
 
 ## Heading 2
 
-This is a paragraph with **bold** and *italic* text.
+This is a paragraph with **bold** and _italic_ text.
 
 1. First item
 2. Second item
@@ -105,7 +107,7 @@ This is a paragraph with **bold** and *italic* text.
 ![Thumbnail](media/image1.png){width=1in height=1in}
 
 | Name  | Age | City     |
-|-------|-----|----------|
+| ----- | --- | -------- |
 | Alice | 30  | New York |
 | Bob   | 25  | Boston   |
 
@@ -117,41 +119,36 @@ This is a paragraph with **bold** and *italic* text.
 Here is some `inline_code` within a sentence.
 ```
 
-## Configuration
+## Default Configuration
+
+The following is the default configuration. You can override any or all of these options.
+Folio uses sensible defaults, so you can start with just `require('folio').setup()` as shown above.
 
 ```lua
 require('folio').setup({
   pandoc_path = 'pandoc',        -- path to pandoc
   notify = true,                 -- show notifications
-  locations = {},                -- quick-access dirs for :FolioNew
-  locations_include_cwd = true,  -- add cwd to location picker
-})
-```
-
-### Locations
-
-Define quick-access directories for `:FolioNew`:
-
-```lua
-require('folio').setup({
-  locations = {
-    { name = 'Documents', path = '~/Documents' },
-    { name = 'Work', path = '~/work/docs' },
+  locations = {                  -- quick-access directories for :FolioNew
+    -- { name = 'Documents', path = '~/Documents' },
+    -- { name = 'Work', path = '~/work/docs' },
   },
+  locations_include_cwd = true,  -- add cwd to location picker
 })
 ```
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `:FolioCheck` | Check pandoc installation |
-| `:FolioInfo` | Show current document path |
-| `:FolioReload` | Reload from disk |
+| Command            | Description                                    |
+| ------------------ | ---------------------------------------------- |
+| `:FolioNew [name]` | Create new document (picker + filename prompt) |
+| `:FolioCheck`      | Check plugin health                            |
+| `:FolioInfo`       | Show current document path                     |
+| `:FolioReload`     | Reload from disk                               |
 
 ## How It Works
 
 Uses [Pandoc](https://pandoc.org/) under the hood:
+
 1. Open: DOCX → Markdown
 2. Edit: Normal Markdown editing
 3. Save: Markdown → DOCX
