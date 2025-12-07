@@ -20,6 +20,11 @@ function M.setup(opts)
   autocmds.setup()
   autocmds.setup_cleanup()
   M._create_commands()
+
+  -- experimental features
+  if config.options.experimental.comments then
+    require('folio.experimental.comments').setup_commands()
+  end
 end
 
 function M._create_commands()
@@ -49,6 +54,17 @@ function M._create_commands()
   vim.api.nvim_create_user_command('FolioNew', function(opts)
     M.new_document(opts.args ~= '' and opts.args or nil)
   end, { desc = 'Create new docx document', nargs = '?' })
+
+  vim.api.nvim_create_user_command('FolioSaveAs', function(opts)
+    if opts.args ~= '' then
+      autocmds.save_as(opts.args)
+    else
+      vim.ui.input({ prompt = 'Save as (.docx): ' }, function(input)
+        if not input or input == '' then return end
+        autocmds.save_as(input)
+      end)
+    end
+  end, { desc = 'Save document to new file', nargs = '?' })
 end
 
 ---@param filename? string

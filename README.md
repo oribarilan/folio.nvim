@@ -7,6 +7,11 @@ Because your words deserve better.
 folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a Markdown-like
 experience.
 
+> **Note**: By design, folio converts documents between formats (DOCX ↔ Markdown), which may lose
+> or change some content such as custom styling, fonts, and colors. Experimental features like
+> comments can also cause information loss. Recommended use is with a cloud drive (OneDrive,
+> Google Drive, Dropbox) that maintains version history. **Use at your own risk.**
+
 ## Features
 
 ### Document Elements
@@ -22,7 +27,8 @@ experience.
 | Links (with display text)              | ✓         |
 | Images (with resize)                   | ✓         |
 | Tables                                 | ✓         |
-| Code blocks (with syntax highlighting) | ✓         |
+| Code blocks (with syntax highlighting) | ✓            |
+| Comments                               | Experimental |
 
 ### Plugin Capabilities
 
@@ -133,17 +139,56 @@ require('folio').setup({
     -- { name = 'Work', path = '~/work/docs' },
   },
   locations_include_cwd = true,  -- add cwd to location picker
+  -- experimental = {
+  --   comments = true,           -- enable view-only comment support
+  -- },
 })
+
+-- Suggested keybindings (folio.nvim does not set any by default)
+-- vim.keymap.set('n', '<leader>ds', '<cmd>FolioSaveAs<cr>', { desc = 'Save document as' })
+-- vim.keymap.set('n', '<leader>dt', '<cmd>FolioThread<cr>', { desc = 'Show comment thread' })
 ```
 
 ## Commands
 
-| Command            | Description                                    |
-| ------------------ | ---------------------------------------------- |
-| `:FolioNew [name]` | Create new document (picker + filename prompt) |
-| `:FolioCheck`      | Check plugin health                            |
-| `:FolioInfo`       | Show current document path                     |
-| `:FolioReload`     | Reload from disk                               |
+| Command              | Description                                    |
+| -------------------- | ---------------------------------------------- |
+| `:FolioNew [name]`   | Create new document (picker + filename prompt) |
+| `:FolioSaveAs [path]`| Save document to new file                      |
+| `:FolioCheck`        | Check plugin health                            |
+| `:FolioInfo`         | Show current document path                     |
+| `:FolioReload`       | Reload from disk                               |
+| `:FolioThread`       | Open nearest comment thread (experimental)     |
+
+## Experimental: Comments
+
+Enable comment support:
+
+```lua
+require('folio').setup({
+  experimental = {
+    comments = true,
+  },
+})
+```
+
+### How Comments Work
+
+When you open a document with comments:
+- Virtual text `[Thread by Author]` appears at the end of commented lines
+- Multiple comments on the same line show as `[Thread by Author1] [Thread by Author2]`
+
+Use `:FolioThread` to open the nearest comment thread in a floating window. The anchor text
+is highlighted while viewing the thread.
+
+### Comment Preservation
+
+Comments are preserved when you save. After pandoc regenerates the DOCX, folio re-injects
+comments by finding their original anchor text in the new document.
+
+**Orphaned comments**: If you edit the anchor text (the text a comment is attached to),
+the comment becomes orphaned and cannot be re-injected. You'll see a warning listing
+orphaned comments. To avoid this, don't modify text that has comments attached.
 
 ## How It Works
 

@@ -2,11 +2,19 @@
 ---@field name string
 ---@field path string
 
+---@class FolioExperimentalComments
+---@field enabled boolean
+---@field author? string
+
+---@class FolioExperimental
+---@field comments boolean|FolioExperimentalComments
+
 ---@class FolioConfig
 ---@field pandoc_path string
 ---@field notify boolean
 ---@field locations FolioLocation[]
 ---@field locations_include_cwd boolean
+---@field experimental FolioExperimental
 
 local M = {}
 
@@ -15,14 +23,28 @@ local defaults = {
   notify = true,
   locations = {},
   locations_include_cwd = true,
+  experimental = {
+    comments = false,
+  },
 }
 
 ---@type FolioConfig
 M.options = vim.deepcopy(defaults)
 
+-- unknown keys to warn about after UI is ready
+M._unknown_keys = {}
+
 ---@param opts? FolioConfig
 function M.setup(opts)
   opts = opts or {}
+
+  -- collect unknown top-level keys (warn later when opening a file)
+  local known = { 'pandoc_path', 'notify', 'locations', 'locations_include_cwd', 'experimental' }
+  for key in pairs(opts) do
+    if not vim.tbl_contains(known, key) then
+      table.insert(M._unknown_keys, key)
+    end
+  end
 
   -- validate locations
   local valid = {}
