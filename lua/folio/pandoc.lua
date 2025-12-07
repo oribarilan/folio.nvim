@@ -75,6 +75,9 @@ function M.docx_to_markdown(docx_path, media_dir)
   return clean_images(content)
 end
 
+-- expose for testing
+M._clean_images = clean_images
+
 ---@param markdown string
 ---@param docx_path string
 ---@param resource_path? string directory where images are located
