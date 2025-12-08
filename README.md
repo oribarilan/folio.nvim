@@ -7,10 +7,8 @@ Because your words deserve better.
 folio.nvim lets you edit Microsoft Word (.docx) files directly in Neovim using a Markdown-like
 experience.
 
-> **Note**: By design, folio converts documents between formats (DOCX ↔ Markdown), which may lose
-> or change some content such as custom styling, fonts, colors, and comments. Recommended use it before
-> collaboration, or with a cloud drive (OneDrive, Google Drive, Dropbox) that maintains version history.
-> **Use at your own risk.**
+> **Note**: folio converts between formats, which may lose styling, fonts, and comments.
+> Recommended for use with version-controlled storage. **Use at your own risk.**
 
 ## Features
 
@@ -25,10 +23,10 @@ experience.
 | Nested lists                           | ✓                  |
 | Paragraphs                             | ✓                  |
 | Links (with display text)              | ✓                  |
-| Images (with resize)                   | buggy                  |
+| Images (with resize)                   | ✓                  |
 | Tables                                 | ✓                  |
 | Code blocks (with syntax highlighting) | ✓                  |
-| Comments                               | ✗ (lost on save)   |
+| Comments                               | ✗                  |
 
 
 ## Requirements
@@ -64,7 +62,8 @@ winget install pandoc
 }
 ```
 
-### packer.nvim
+<details>
+<summary>packer.nvim</summary>
 
 ```lua
 use {
@@ -75,11 +74,32 @@ use {
 }
 ```
 
+</details>
+
+## Default Configuration
+
+The following is the default configuration. You can override any or all of these options.
+Folio uses sensible defaults, so you can start with just `require('folio').setup()` as shown above.
+
+```lua
+require('folio').setup({
+  pandoc_path = 'pandoc',        -- path to pandoc
+  notify = true,                 -- show notifications
+  locations = {                  -- quick-access directories for :FolioNew
+    -- { name = 'Documents', path = '~/Documents' },
+    -- { name = 'Work', path = '~/work/docs' },
+  },
+  locations_include_cwd = true,  -- add cwd to location picker
+})
+
+-- Suggested keybindings (folio.nvim does not set any by default)
+-- vim.keymap.set('n', '<leader>ds', '<cmd>FolioSaveAs<cr>', { desc = 'Save document as' })
+```
+
 ## Usage
 
 ```bash
-nvim document.docx    # edit existing
-nvim newdoc.docx      # create new
+nvim newdoc.docx      # create new or edit an existing .docx file
 ```
 
 Edit as Markdown, save with `:w`.
@@ -120,26 +140,6 @@ This is a paragraph with **bold** and _italic_ text.
         print("Hello, world!")
 
 Here is some `inline_code` within a sentence.
-```
-
-## Default Configuration
-
-The following is the default configuration. You can override any or all of these options.
-Folio uses sensible defaults, so you can start with just `require('folio').setup()` as shown above.
-
-```lua
-require('folio').setup({
-  pandoc_path = 'pandoc',        -- path to pandoc
-  notify = true,                 -- show notifications
-  locations = {                  -- quick-access directories for :FolioNew
-    -- { name = 'Documents', path = '~/Documents' },
-    -- { name = 'Work', path = '~/work/docs' },
-  },
-  locations_include_cwd = true,  -- add cwd to location picker
-})
-
--- Suggested keybindings (folio.nvim does not set any by default)
--- vim.keymap.set('n', '<leader>ds', '<cmd>FolioSaveAs<cr>', { desc = 'Save document as' })
 ```
 
 ## Commands

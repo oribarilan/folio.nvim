@@ -6,7 +6,7 @@ local config = require('folio.config')
 -- e.g. <figure><img src="x" style="width:5.33333in" alt="y"/>...</figure>
 -- becomes ![y](x){width=5.333in}
 local function clean_images(content)
-  return content:gsub('<figure>.-</figure>', function(block)
+  return (content:gsub('<figure>.-</figure>', function(block)
     local src = block:match('src="([^"]*)"')
     local alt = block:match('alt="([^"]*)"') or ''
     local width = block:match('width:([%d.]+)in')
@@ -21,7 +21,7 @@ local function clean_images(content)
 
     local suffix = #attrs > 0 and ('{' .. table.concat(attrs, ' ') .. '}') or ''
     return ('![%s](%s)%s'):format(alt, src, suffix)
-  end)
+  end))
 end
 
 ---@return boolean ok
